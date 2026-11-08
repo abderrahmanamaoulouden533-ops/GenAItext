@@ -1,33 +1,45 @@
-# 🤖 GenAItext - Chatbot Intelligent pour le Support Client E-commerce
+# 🤖 GenAItext - Assistant Client Intelligent pour E-commerce
 
-## 📝 Description
-**GenAItext** est une application web complète (Full-Stack) conçue pour automatiser le support client d'une boutique en ligne. Propulsé par l'Intelligence Artificielle Générative, ce chatbot est capable de comprendre les questions des utilisateurs en langage naturel et d'y répondre de manière précise en se basant **uniquement** sur la documentation officielle de l'entreprise (FAQ, politiques de livraison et de retour).
+![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python)
+![React](https://img.shields.io/badge/React-18-blue?style=flat-square&logo=react)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?style=flat-square&logo=fastapi)
+![LangChain](https://img.shields.io/badge/LangChain-Enabled-orange?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue?style=flat-square&logo=docker)
 
-L'architecture repose sur le concept de **RAG (Retrieval-Augmented Generation)**, garantissant des réponses fiables et éliminant les hallucinations du modèle de langage.
+**GenAItext** est une solution Full-Stack de chatbot d'assistance client propulsée par l'Intelligence Artificielle Générative. Conçu pour une boutique e-commerce fictive ("BoutiqueTech"), ce projet illustre l'utilisation de technologies de pointe pour automatiser et fiabiliser le support client.
 
-## ✨ Fonctionnalités Principales
-- **Interface de Chat Moderne** : Application React fluide et intuitive avec indicateur de frappe.
-- **Pipeline RAG** : Recherche sémantique dans une base vectorielle (ChromaDB) pour extraire le contexte pertinent.
-- **Génération de Réponses Fiables** : Utilisation du modèle **Llama 3** via l'API ultra-rapide de **Groq**.
-- **Anti-Hallucination** : Si l'information n'est pas dans la base de connaissances, le chatbot l'admet poliment au lieu d'inventer.
-- **API Backend Robuste** : Serveur FastAPI asynchrone et documenté automatiquement (Swagger UI).
-- **Déploiement** : Conteneurisation prête via Docker.
+Contrairement aux chatbots classiques, **GenAItext utilise un pipeline RAG (Retrieval-Augmented Generation)**. Cela garantit que l'IA répond en se basant *uniquement* sur la documentation officielle de l'entreprise, éliminant ainsi les hallucinations.
 
-## 🛠️ Stack Technique
-- **Frontend** : React.js, Vite, CSS3 (Design Responsive)
-- **Backend** : Python 3.11, FastAPI, Uvicorn
-- **Intelligence Artificielle** : LangChain, Groq (Modèle Llama 3), HuggingFace Embeddings (Sentence-Transformers)
-- **Base de données vectorielle** : ChromaDB
-- **DevOps** : Docker, Git / GitHub
+## ✨ Fonctionnalités Avancées (Niveau Production)
 
-## 🚀 Installation et Lancement en local
+*   🧠 **Architecture RAG** : Recherche sémantique dans une base vectorielle (ChromaDB) et génération de réponses contextualisées (Llama 3 via Groq).
+*   🛡️ **Sécurité JWT** : Authentification sécurisée avec tokens (OAuth2 / Bearer token) pour protéger l'accès à l'API.
+*   ⚡ **Streaming en temps réel (SSE)** : Les réponses s'affichent mot par mot, offrant une expérience utilisateur fluide (effet "ChatGPT").
+*   🛠️ **Function Calling (Appel d'outils)** : L'IA est capable d'exécuter du code Python de manière autonome (ex: interroger un système de suivi de commande).
+*   🚫 **Anti-Hallucination** : Si l'information n'est pas dans la base documentaire, le bot l'admet poliment et redirige vers le support humain.
+*   🎨 **Frontend Moderne** : Interface React stylisée, rendu Markdown des réponses, et indicateur de frappe.
 
-### Prérequis
-- Python 3.10+
-- Node.js 18+
-- Une clé API Groq gratuite (disponible sur [console.groq.com](https://console.groq.com))
+---
 
-### 1. Cloner le projet
-```bash
-git clone https://github.com/abderrahmanamaoulouden533-ops/GenAItext.git
-cd GenAItext
+## 🏗️ Architecture du Projet
+
+```text
+GenAItext/
+│
+├── backend/                  # API Python (FastAPI)
+│   ├── main.py               # Point d'entrée de l'API, Routes et JWT
+│   ├── build_index.py        # Script de vectorisation des documents
+│   ├── chatbot.py            # Version CLI du chatbot (pour tests)
+│   ├── chroma_db/            # Base de données vectorielle locale
+│   └── requirements.txt      # Dépendances Python
+│
+├── frontend/                 # Application React (Vite)
+│   ├── src/App.jsx           # Composant principal et logique de Streaming
+│   ├── src/App.css           # Design de l'interface
+│   └── package.json          # Dépendances Node.js
+│
+├── data/                     # Base de connaissances (RAG)
+│   └── faq/                  # Fichiers Markdown (livraison, retours, etc.)
+│
+├── Dockerfile                # Image Docker pour le Backend
+└── .env                      # Variables d'environnement (Clés API)
