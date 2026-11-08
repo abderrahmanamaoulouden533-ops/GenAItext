@@ -1,0 +1,44 @@
+[
+    {
+        "user": "admin",
+        "message": "Pour la Belgique, les délais de livraison sont de **4 à 6 jours ouvrés**.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:32:08.177002"
+    },
+    {
+        "user": "admin",
+        "message": "Les moyens de paiement acceptés chez BoutiqueTech sont :\n\n- Carte bancaire (Visa, Mastercard, American Express)  \n- PayPal  \n- Apple Pay / Google Pay  \n- Virement bancaire (pour les commandes > 100 €)  \n- Paiement en 3 fois sans frais (à partir de 100 €)  \n\nTous les paiements sont sécurisés via le protocole SSL/TLS et la solution Stripe certifiée PCI‑DSS niveau 1.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:32:20.829155"
+    },
+    {
+        "user": "admin",
+        "message": "La garantie ne couvre pas les dommages liés à une chute ou un choc.  \nUn écran cassé est donc **hors garantie** (sauf si le problème est dû à un défaut de fabrication, ce qui est très rare).  \n\nSi vous pensez qu’il s’agit d’un défaut de fabrication, vous pouvez contacter notre service après‑vente à sav@boutiquetech.fr et fournir photos/vidéo pour qu’on vérifie.  \nDans le cas contraire, la réparation ou le remplacement devra être pris en charge par le fabricant ou par vous.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:32:41.608299"
+    },
+    {
+        "user": "admin",
+        "message": "Votre commande **ORD‑789** a bien été livrée.  \n**Date de livraison :** hier à 14h30.  \n\nSi vous avez besoin d’autres informations ou si vous ne trouvez pas le colis, n’hésitez pas à nous contacter.\n\n",
+        "is_positive": false,
+        "timestamp": "2026-11-08T22:32:53.828111"
+    },
+    {
+        "user": "admin",
+        "message": "Votre commande **ORD‑789** a bien été livrée.  \n**Date de livraison :** hier à 14h30.  \n\nSi vous avez besoin d’autres informations ou si vous ne trouvez pas le colis, n’hésitez pas à nous contacter.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:32:57.121764"
+    },
+    {
+        "user": "admin",
+        "message": "Bien sûr !  \nLa commande **ORD‑456** est actuellement **en attente de paiement**. Dès que le paiement sera reçu, elle sera traitée et expédiée.  \n\nSi vous avez besoin d’aide pour finaliser le paiement ou si vous avez d’autres questions, n’hésitez pas à me le faire savoir.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:33:19.243441"
+    },
+    {
+        "user": "admin",
+        "message": "Désolé, la commande **ORD‑999** est introuvable dans notre base de données.  \nSi vous pensez qu’il s’agit d’une erreur ou si vous avez d’autres informations (numéro de suivi, date de commande, etc.), n’hésitez pas à nous les communiquer afin que nous puissions vérifier plus en détail.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-08T22:33:20.798619"
+    }
+]

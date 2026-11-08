@@ -1,13 +1,71 @@
-/* Ajouts pour l'écran de login et le header */
-.login-window { width: 100%; max-width: 400px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
-.login-window h2 { margin-bottom: 10px; color: #1f2937; }
+* { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body.light-mode { background-color: #f3f4f6; color: #1f2937; }
+body.dark-mode { background-color: #111827; color: #f3f4f6; }
+
+.app-container { display: flex; justify-content: center; align-items: center; height: 100vh; }
+.chat-window { width: 100%; max-width: 500px; height: 700px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
+body.light-mode .chat-window { background: white; }
+body.dark-mode .chat-window { background: #1f2937; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+
+.chat-header { background-color: #2563eb; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+.header-info { display: flex; align-items: center; gap: 15px; }
+.avatar { width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+.chat-header h2 { font-size: 16px; margin-bottom: 2px; }
+.chat-header p { font-size: 12px; color: #bfdbfe; }
+
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 16px; transition: background 0.2s; }
+.icon-btn:hover { background: rgba(255,255,255,0.4); }
+.logout-btn { background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.logout-btn:hover { background: rgba(255,255,255,0.3); }
+
+.chat-body { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+body.light-mode .chat-body { background-color: #f9fafb; }
+body.dark-mode .chat-body { background-color: #111827; }
+
+.message-row { display: flex; align-items: flex-end; gap: 8px; }
+.message-row.user { flex-direction: row-reverse; }
+.avatar-small { width: 28px; height: 28px; background: #2563eb; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; flex-shrink: 0; }
+
+.message-bubble { padding: 12px 16px; border-radius: 12px; font-size: 14px; max-width: 75%; line-height: 1.5; }
+body.light-mode .message-row.bot .message-bubble { background: white; color: #1f2937; border: 1px solid #e5e7eb; border-bottom-left-radius: 4px; }
+body.dark-mode .message-row.bot .message-bubble { background: #374151; color: #f3f4f6; border: 1px solid #4b5563; border-bottom-left-radius: 4px; }
+.message-row.user .message-bubble { background: #2563eb; color: white; border-bottom-right-radius: 4px; }
+.typing { color: #9ca3af; font-style: italic; }
+
+/* Citations */
+.sources-container { margin-top: 10px; font-size: 11px; color: #9ca3af; border-top: 1px solid rgba(156, 163, 175, 0.2); padding-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.source-tag { background-color: rgba(37, 99, 235, 0.1); color: #2563eb; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+body.dark-mode .source-tag { background-color: rgba(96, 165, 250, 0.2); color: #93c5fd; }
+
+/* Feedback (Pouces) */
+.feedback-container { display: flex; gap: 10px; margin-top: 10px; border-top: 1px solid rgba(156, 163, 175, 0.2); padding-top: 8px; }
+.feedback-btn { background: transparent; border: 1px solid rgba(156, 163, 175, 0.3); border-radius: 5px; cursor: pointer; font-size: 14px; padding: 2px 8px; transition: all 0.2s; }
+body.light-mode .feedback-btn:hover { background: #e5e7eb; }
+body.dark-mode .feedback-btn:hover { background: #4b5563; }
+.feedback-btn.active { background: #2563eb; border-color: #2563eb; color: white; }
+
+.chat-footer { padding: 15px; display: flex; gap: 10px; }
+body.light-mode .chat-footer { background: white; border-top: 1px solid #e5e7eb; }
+body.dark-mode .chat-footer { background: #1f2937; border-top: 1px solid #374151; }
+.chat-footer input { flex: 1; padding: 12px 15px; border-radius: 25px; outline: none; font-size: 14px; }
+body.light-mode .chat-footer input { border: 1px solid #d1d5db; background: white; color: black; }
+body.dark-mode .chat-footer input { border: 1px solid #4b5563; background: #374151; color: white; }
+.chat-footer input:focus { border-color: #2563eb; }
+.chat-footer button { background: #2563eb; color: white; border: none; padding: 0 20px; border-radius: 25px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
+.chat-footer button:hover { background: #1d4ed8; }
+.chat-footer button:disabled { background: #93c5fd; cursor: not-allowed; }
+
+/* Login */
+.login-window { width: 100%; max-width: 400px; padding: 40px; border-radius: 12px; text-align: center; }
+body.light-mode .login-window { background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+body.dark-mode .login-window { background: #1f2937; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #374151; }
+.login-window h2 { margin-bottom: 10px; }
 .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
 .error-msg { color: #dc2626; font-size: 14px; margin-bottom: 10px; }
 .login-window form { display: flex; flex-direction: column; gap: 15px; }
-.login-window input { padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; outline: none; }
-.login-window input:focus { border-color: #2563eb; }
+.login-window input { padding: 12px; border-radius: 8px; outline: none; }
+body.light-mode .login-window input { border: 1px solid #d1d5db; background: white; color: black; }
+body.dark-mode .login-window input { border: 1px solid #4b5563; background: #374151; color: white; }
 .login-window button { background: #2563eb; color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-.header-info { display: flex; align-items: center; gap: 15px; }
-.logout-btn { background: rgba(255,255,255,0.2); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-left: auto; }
-.logout-btn:hover { background: rgba(255,255,255,0.3); }
-.chat-header { display: flex; justify-content: space-between; align-items: center; }
