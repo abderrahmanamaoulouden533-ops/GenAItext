@@ -13,11 +13,13 @@ Contrairement aux chatbots classiques, **GenAItext utilise un pipeline RAG (Retr
 ## ✨ Fonctionnalités Avancées (Niveau Production)
 
 *   🧠 **Architecture RAG** : Recherche sémantique dans une base vectorielle (ChromaDB) et génération de réponses contextualisées (Llama 3 via Groq).
+*   🗄️ **Function Calling & SQLite** : L'IA est capable d'exécuter du code Python et d'interroger une vraie base de données relationnelle SQLite pour vérifier le statut d'une commande (`ORD-123`).
 *   🛡️ **Sécurité JWT** : Authentification sécurisée avec tokens (OAuth2 / Bearer token) pour protéger l'accès à l'API.
 *   ⚡ **Streaming en temps réel (SSE)** : Les réponses s'affichent mot par mot, offrant une expérience utilisateur fluide (effet "ChatGPT").
-*   🛠️ **Function Calling (Appel d'outils)** : L'IA est capable d'exécuter du code Python de manière autonome (ex: interroger un système de suivi de commande).
-*   🚫 **Anti-Hallucination** : Si l'information n'est pas dans la base documentaire, le bot l'admet poliment et redirige vers le support humain.
-*   🎨 **Frontend Moderne** : Interface React stylisée, rendu Markdown des réponses, et indicateur de frappe.
+*   🧠 **Mémoire Conversationnelle** : Le chatbot se souvient des 6 derniers échanges pour comprendre le contexte (ex: *"Et pour la France ?"*).
+*   📚 **Citations de Sources** : Le bot affiche les documents exacts utilisés pour générer sa réponse (transparence totale).
+*   👍 **Collecte de Feedback (RLHF)** : Les utilisateurs peuvent noter les réponses (Pouce en l'air / Pouce en bas), sauvegardées dans un fichier JSON.
+*   🌙 **Mode Sombre / Clair** : Interface React moderne et persistante avec exportation de la conversation en `.txt`.
 
 ---
 
@@ -27,15 +29,17 @@ Contrairement aux chatbots classiques, **GenAItext utilise un pipeline RAG (Retr
 GenAItext/
 │
 ├── backend/                  # API Python (FastAPI)
-│   ├── main.py               # Point d'entrée de l'API, Routes et JWT
+│   ├── main.py               # API, Routes, JWT, RAG, Streaming, Tools
 │   ├── build_index.py        # Script de vectorisation des documents
+│   ├── init_db.py            # Script d'initialisation de la base SQLite
 │   ├── chatbot.py            # Version CLI du chatbot (pour tests)
-│   ├── chroma_db/            # Base de données vectorielle locale
+│   ├── chroma_db/            # Base de données vectorielle
+│   ├── boutiquetech.db       # Base de données SQLite (Commandes)
 │   └── requirements.txt      # Dépendances Python
 │
 ├── frontend/                 # Application React (Vite)
-│   ├── src/App.jsx           # Composant principal et logique de Streaming
-│   ├── src/App.css           # Design de l'interface
+│   ├── src/App.jsx           # Composant principal (Streaming, UI, Feedback)
+│   ├── src/App.css           # Design (Dark Mode, Bulles, Boutons)
 │   └── package.json          # Dépendances Node.js
 │
 ├── data/                     # Base de connaissances (RAG)
