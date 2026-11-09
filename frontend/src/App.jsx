@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import './App.css';
+
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token") || null);
@@ -18,6 +21,10 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
+  // ÉTATS POUR LE DASHBOARD
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [stats, setStats] = useState(null);
+
   useEffect(() => {
     localStorage.setItem("chat_history", JSON.stringify(messages));
     localStorage.setItem("theme", isDarkMode ? "dark" : "light");
@@ -32,7 +39,7 @@ function App() {
     e.preventDefault();
     setLoginError("");
     try {
-      const res = await fetch("http://127.0.0.1:8000/token", {
+      const res = await fetch(API_URL + "/token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
@@ -54,6 +61,7 @@ function App() {
     localStorage.removeItem("token");
     localStorage.removeItem("chat_history");
     setMessages([]);
+    setShowDashboard(false);
   };
 
   const clearChat = () => {
@@ -62,16 +70,14 @@ function App() {
 
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
-  // Correction des accents UTF-8 (BOM) pour l'export
   const exportConversation = () => {
     let text = "\uFEFF"; 
     text += "Conversation avec l'Assistant BoutiqueTech\n";
     text += "=========================================\n\n";
     messages.forEach(msg => {
-      const cleanText = msg.text.replace(/\*\*/g, '').replace(/\*/g, ''); // Nettoyage du Markdown
+      const cleanText = msg.text.replace(/\*\*/g, '').replace(/\*/g, '');
       text += `${msg.sender === 'user' ? 'Vous' : 'Assistant'} : ${cleanText}\n\n`;
     });
-    
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -81,8 +87,27 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
-  // Envoi du Feedback au Backend
+  const fetchStats = async () => {
+    try {
+      const res = await fetch(API_URL + "/admin/stats", {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setStats(data);
+      setShowDashboard(true);
+    } catch (e) { alert("Erreur de chargement des statistiques"); }
+  };
+
   const handleFeedback = async (messageText, isPositive, messageIndex) => {
+    // Trouver la question de l'utilisateur associée à ce message du bot
+    let userQuestion = "Question inconnue";
+    for (let i = messageIndex - 1; i >= 0; i--) {
+        if (messages[i].sender === 'user') {
+            userQuestion = messages[i].text;
+            break;
+        }
+    }
+
     setMessages(prev => {
         const newMsgs = [...prev];
         newMsgs[messageIndex].feedback = isPositive;
@@ -90,13 +115,13 @@ function App() {
     });
 
     try {
-      await fetch("http://127.0.0.1:8000/feedback", {
+      await fetch(API_URL + "/feedback", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({ message_text: messageText, is_positive: isPositive }),
+        body: JSON.stringify({ question: userQuestion, message_text: messageText, is_positive: isPositive }),
       });
     } catch (error) {
       console.error("Erreur lors de l'envoi du feedback", error);
@@ -113,7 +138,7 @@ function App() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat", {
+      const response = await fetch(API_URL + "/chat", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -158,13 +183,14 @@ function App() {
       setMessages((prev) => {
         const newMsgs = [...prev];
         if (newMsgs.length > 0 && newMsgs[newMsgs.length - 1].text === "") newMsgs.pop();
-        return [...newMsgs, { text: "❌ Erreur de connexion. Vérifiez que l'API est lancée.", sender: "bot" }];
+        return [...newMsgs, { text: "❌ Erreur de connexion.", sender: "bot" }];
       });
     } finally {
       setIsLoading(false);
     }
   };
 
+  // --- VUE CONNEXION ---
   if (!token) {
     return (
       <div className="app-container">
@@ -182,6 +208,64 @@ function App() {
     );
   }
 
+  // --- VUE DASHBOARD ADMIN ---
+  if (showDashboard && stats) {
+    const pieData = [
+      { name: '👍 Utile', value: stats.positive },
+      { name: '👎 Inutile', value: stats.negative },
+    ];
+    const COLORS = ['#22c55e', '#ef4444'];
+
+    return (
+      <div className="app-container">
+        <div className="chat-window dashboard-window">
+          <header className="chat-header" style={{ backgroundColor: '#1e293b' }}>
+            <h2>📊 Tableau de Bord Administrateur</h2>
+            <button onClick={() => setShowDashboard(false)} className="logout-btn">Retour au Chat</button>
+          </header>
+          
+          <div className="chat-body dashboard-body">
+            <div className="stats-row">
+              <div className="stat-card">
+                <h3>Total Avis</h3>
+                <p>{stats.total}</p>
+              </div>
+              <div className="stat-card">
+                <h3>Satisfaction</h3>
+                <p>{stats.total > 0 ? Math.round((stats.positive / stats.total) * 100) : 0}%</p>
+              </div>
+            </div>
+
+            <h3 className="chart-title">Répartition des votes</h3>
+            <div className="chart-container">
+              <PieChart width={300} height={250}>
+                <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} fill="#8884d8" dataKey="value" label>
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <RechartsTooltip />
+                <Legend />
+              </PieChart>
+            </div>
+
+            <h3 className="chart-title">Top 5 des questions posées</h3>
+            <div className="chart-container">
+              <BarChart width={400} height={200} data={stats.top_questions} layout="vertical" margin={{ left: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" />
+                <YAxis dataKey="question" type="category" width={150} tick={{fontSize: 10}} />
+                <RechartsTooltip />
+                <Bar dataKey="count" fill="#3b82f6" />
+              </BarChart>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- VUE CHATBOT NORMALE ---
   return (
     <div className="app-container">
       <div className="chat-window">
@@ -194,9 +278,10 @@ function App() {
             </div>
           </div>
           <div className="header-actions">
-            <button onClick={exportConversation} className="icon-btn" title="Télécharger la conversation">💾</button>
-            <button onClick={toggleTheme} className="icon-btn" title="Changer de thème">{isDarkMode ? '☀️' : '🌙'}</button>
-            <button onClick={clearChat} className="icon-btn" title="Nouvelle conversation">➕</button>
+            <button onClick={fetchStats} className="icon-btn" title="Dashboard Admin">📊</button>
+            <button onClick={exportConversation} className="icon-btn" title="Télécharger">💾</button>
+            <button onClick={toggleTheme} className="icon-btn" title="Thème">{isDarkMode ? '☀️' : '🌙'}</button>
+            <button onClick={clearChat} className="icon-btn" title="Nouveau">➕</button>
             <button onClick={handleLogout} className="logout-btn">Quitter</button>
           </div>
         </header>
@@ -209,7 +294,6 @@ function App() {
                 {msg.sender === 'bot' ? (
                   <>
                     <ReactMarkdown>{msg.text}</ReactMarkdown>
-                    
                     {msg.sources && msg.sources.length > 0 && (
                       <div className="sources-container">
                         📚 Sources : {msg.sources.map((src, i) => (
@@ -217,19 +301,10 @@ function App() {
                         ))}
                       </div>
                     )}
-
                     {msg.text && (
                         <div className="feedback-container">
-                            <button 
-                                className={`feedback-btn ${msg.feedback === true ? 'active' : ''}`}
-                                onClick={() => handleFeedback(msg.text, true, index)}
-                                title="Réponse utile"
-                            >👍</button>
-                            <button 
-                                className={`feedback-btn ${msg.feedback === false ? 'active' : ''}`}
-                                onClick={() => handleFeedback(msg.text, false, index)}
-                                title="Réponse inutile"
-                            >👎</button>
+                            <button className={`feedback-btn ${msg.feedback === true ? 'active' : ''}`} onClick={() => handleFeedback(msg.text, true, index)}>👍</button>
+                            <button className={`feedback-btn ${msg.feedback === false ? 'active' : ''}`} onClick={() => handleFeedback(msg.text, false, index)}>👎</button>
                         </div>
                     )}
                   </>
@@ -237,7 +312,6 @@ function App() {
               </div>
             </div>
           ))}
-          
           {isLoading && messages[messages.length - 1]?.sender !== 'bot' && (
              <div className="message-row bot">
                <div className="avatar-small">🤖</div>

@@ -1,6 +1,7 @@
 import os
 import json
 import sqlite3
+from collections import Counter
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -105,6 +106,7 @@ class ChatRequest(BaseModel):
     message: str
 
 class FeedbackRequest(BaseModel):
+    question: str
     message_text: str
     is_positive: bool
 
@@ -124,7 +126,6 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
     
     ai_msg = llm_with_tools.invoke(messages)
 
-    # CAS 1 : L'IA APPELLE SQLITE
     if ai_msg.tool_calls:
         tool_call = ai_msg.tool_calls[0]
         tool_result = get_order_status.invoke(tool_call["args"])
@@ -147,7 +148,6 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
 
         return StreamingResponse(generate_tool(), media_type="text/event-stream")
     
-    # CAS 2 : L'IA REPOND AVEC LE RAG
     async def generate_rag():
         full_response = ""
         async for chunk in llm.astream(messages):
@@ -168,6 +168,7 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
 async def feedback_endpoint(request: FeedbackRequest, user: str = Depends(verify_token)):
     feedback_data = {
         "user": user,
+        "question": request.question,
         "message": request.message_text,
         "is_positive": request.is_positive,
         "timestamp": datetime.now().isoformat()
@@ -177,10 +178,8 @@ async def feedback_endpoint(request: FeedbackRequest, user: str = Depends(verify
     data = []
     if os.path.exists(file_path):
         with open(file_path, "r", encoding="utf-8") as f:
-            try:
-                data = json.load(f)
-            except:
-                pass
+            try: data = json.load(f)
+            except: pass
                 
     data.append(feedback_data)
     
@@ -188,3 +187,27 @@ async def feedback_endpoint(request: FeedbackRequest, user: str = Depends(verify
         json.dump(data, f, ensure_ascii=False, indent=4)
         
     return {"status": "success", "message": "Merci pour votre retour !"}
+
+@app.get("/admin/stats")
+async def get_admin_stats(user: str = Depends(verify_token)):
+    file_path = "feedback.json"
+    if not os.path.exists(file_path):
+        return {"total": 0, "positive": 0, "negative": 0, "top_questions": []}
+    
+    with open(file_path, "r", encoding="utf-8") as f:
+        try: data = json.load(f)
+        except: data = []
+        
+    total = len(data)
+    positive = sum(1 for item in data if item.get("is_positive"))
+    negative = total - positive
+    
+    questions = [item.get("question", "Inconnue") for item in data]
+    top_questions = [{"question": q, "count": c} for q, c in Counter(questions).most_common(5)]
+    
+    return {
+        "total": total,
+        "positive": positive,
+        "negative": negative,
+        "top_questions": top_questions
+    }
