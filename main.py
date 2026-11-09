@@ -69,30 +69,42 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, 
 print("⏳ Initialisation du RAG et du LLM...")
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 vectorstore = Chroma(persist_directory="chroma_db", embedding_function=embeddings)
-retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
-llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0.3)
+# CORRECTION 1 : Seuil baissé à 0.15 (tolérant pour les reformulations)
+retriever = vectorstore.as_retriever(
+    search_type="similarity_score_threshold", 
+    search_kwargs={"score_threshold": 0.15, "k": 3}
+)
+
+llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0.0) # 0.0 pour éviter la créativité
 llm_with_tools = llm.bind_tools([get_order_status])
 
-template = """Tu es un assistant client pour BoutiqueTech. 
-Si un document PDF est fourni ci-dessous, utilise-le en priorité pour répondre à la question.
-Sinon, utilise le Contexte (base de connaissances) ou l'outil (get_order_status) si besoin.
-Si tu ne sais pas, dis : "Je n'ai pas cette information, contactez le support."
+template = """Tu es l'assistant de support client officiel de la boutique BoutiqueTech.
+Ta mission est d'aider les clients en répondant à leurs questions de manière précise, concise et factuelle.
 
-Extrait du document PDF de l'utilisateur :
-{pdf_context}
+RÈGLES DE SÉCURITÉ ET DE COMPORTEMENT (TRÈS STRICTES) :
+1. INTERDICTION DE GÉNÉRER DU TEXTE : Tu n'es pas un rédacteur. Tu ne dois JAMAIS résumer un document, reformuler un texte, traduire, ou réécrire un contenu.
+2. RÉPONSES AUX TÂCHES INTERDITES : Si le client te demande de résumer, de réécrire, de traduire ou de générer un texte (ex: "Résume le PDF", "Écris une lettre"), tu dois répondre exactement : "Je suis un assistant de support. Je ne peux pas résumer ou réécrire des documents. Je peux uniquement répondre à des questions précises sur le contenu. Par exemple : 'Quel est le montant de la facture ?'"
+3. RÉPONSES AUX QUESTIONS HORS-SUJET : Si la question n'a aucun rapport avec BoutiqueTech (maths, culture générale, etc.), réponds : "Je suis désolé, je suis programmé uniquement pour répondre aux questions concernant la boutique BoutiqueTech."
+4. RÉPONSES BASÉES SUR LE CONTEXTE : Tu dois répondre en te basant sur le Contexte ou le PDF fourni. Si l'information n'y est pas, dis : "Je n'ai pas cette information dans ma base de données. Veuillez contacter notre support à contact@boutiquetech.fr."
 
-Historique de la conversation :
-{chat_history}
-
-Contexte (Base de connaissances) :
+Contexte (FAQ BoutiqueTech) :
 {context}
 
-Question du client : {question}
-"""
+Document PDF uploadé (si présent) :
+{pdf_context}
+
+Historique :
+{chat_history}
+
+Question spécifique du client : {question}
+
+Ta réponse (courte et précise) :"""
 prompt = ChatPromptTemplate.from_template(template)
 
 def format_docs(docs):
+    if not docs:
+        return "Aucun document pertinent trouvé."
     return "\n\n".join(doc.page_content for doc in docs)
 
 # --- MODÈLES DE DONNÉES ---
@@ -134,14 +146,16 @@ async def upload_pdf(file: UploadFile = File(...), user: str = Depends(verify_to
                 text += extracted + "\n"
             
         user_pdf_context[user] = text
-        return {"message": "Fichier uploadé et analysé avec succès", "filename": file.filename}
+        return {"message": "Fichier uploadé avec succès", "filename": file.filename}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur lors de la lecture du PDF : {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Erreur : {str(e)}")
 
 @app.post("/chat")
 async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token)):
     history = get_chat_history(user)
-    pdf_text = user_pdf_context.get(user, "Aucun document PDF fourni.")
+    # On vérifie si un PDF est réellement chargé
+    has_pdf = user in user_pdf_context and bool(user_pdf_context[user])
+    pdf_text = user_pdf_context.get(user, "") if has_pdf else "Aucun document PDF fourni."
     
     history_str = "\n".join([f"{'Client' if isinstance(m, HumanMessage) else 'Assistant'}: {m.content}" for m in history[-6:]])
 
@@ -186,9 +200,27 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
                 full_response += chunk.content
                 yield chunk.content
         
-        sources = list(set([os.path.basename(doc.metadata.get('source', 'inconnu')) for doc in docs]))
-        if pdf_text != "Aucun document PDF fourni.":
-            sources.append("Document PDF uploadé")
+        sources = []
+        
+        # CORRECTION 2 : On n'affiche les sources que si l'IA n'a pas fait de refus
+        is_rejection = (
+            "Je n'ai pas cette information" in full_response or 
+            "programmé uniquement" in full_response or 
+            "Je suis un assistant de support" in full_response
+        )
+
+        if not is_rejection:
+            # Si un PDF est chargé, on l'ajoute toujours
+            if has_pdf:
+                sources.append("Document PDF uploadé")
+            
+            # Si le RAG a trouvé des documents, on les ajoute TOUJOURS (même sans PDF)
+            if docs:
+                rag_sources = list(set([os.path.basename(doc.metadata.get('source', 'inconnu')) for doc in docs]))
+                sources.extend(rag_sources)
+                
+            # On nettoie les doublons
+            sources = list(set(sources))
             
         yield "\n\n|||SOURCES|||" + json.dumps(sources)
 
