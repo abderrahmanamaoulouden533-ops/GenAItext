@@ -1,8 +1,9 @@
 import os
+import io
 import json
 import sqlite3
 from collections import Counter
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -10,6 +11,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
+from pypdf import PdfReader
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
@@ -32,8 +34,9 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except JWTError:
         raise HTTPException(status_code=401, detail="Token invalide ou expiré")
 
-# --- MEMOIRE CONVERSATIONNELLE ---
+# --- MEMOIRE CONVERSATIONNELLE & PDF ---
 session_store = {}
+user_pdf_context = {} 
 
 def get_chat_history(user_id: str):
     if user_id not in session_store:
@@ -71,15 +74,18 @@ retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0.3)
 llm_with_tools = llm.bind_tools([get_order_status])
 
-template = """Tu es un assistant client pour BoutiqueTech. Tu as accès à une base de connaissances (Contexte) et à un outil (get_order_status).
-Si le client demande où est sa commande, utilise l'outil avec son identifiant.
-Sinon, réponds en utilisant le Contexte fourni.
+template = """Tu es un assistant client pour BoutiqueTech. 
+Si un document PDF est fourni ci-dessous, utilise-le en priorité pour répondre à la question.
+Sinon, utilise le Contexte (base de connaissances) ou l'outil (get_order_status) si besoin.
 Si tu ne sais pas, dis : "Je n'ai pas cette information, contactez le support."
+
+Extrait du document PDF de l'utilisateur :
+{pdf_context}
 
 Historique de la conversation :
 {chat_history}
 
-Contexte :
+Contexte (Base de connaissances) :
 {context}
 
 Question du client : {question}
@@ -89,18 +95,10 @@ prompt = ChatPromptTemplate.from_template(template)
 def format_docs(docs):
     return "\n\n".join(doc.page_content for doc in docs)
 
-# --- ROUTES API ---
+# --- MODÈLES DE DONNÉES ---
 class LoginRequest(BaseModel):
     username: str
     password: str
-
-@app.post("/token")
-async def login(request: LoginRequest):
-    if request.username == "admin" and request.password == "password":
-        expire = datetime.utcnow() + timedelta(hours=2)
-        token = jwt.encode({"sub": request.username, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
-        return {"access_token": token, "token_type": "bearer"}
-    raise HTTPException(status_code=401, detail="Identifiants incorrects")
 
 class ChatRequest(BaseModel):
     message: str
@@ -110,9 +108,41 @@ class FeedbackRequest(BaseModel):
     message_text: str
     is_positive: bool
 
+# --- ROUTES API ---
+
+@app.post("/token")
+async def login(request: LoginRequest):
+    if request.username == "admin" and request.password == "password":
+        expire = datetime.utcnow() + timedelta(hours=2)
+        token = jwt.encode({"sub": request.username, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
+        return {"access_token": token, "token_type": "bearer"}
+    raise HTTPException(status_code=401, detail="Identifiants incorrects")
+
+@app.post("/upload")
+async def upload_pdf(file: UploadFile = File(...), user: str = Depends(verify_token)):
+    if not file.filename.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Seuls les fichiers PDF sont autorisés.")
+    
+    try:
+        content = await file.read()
+        reader = PdfReader(io.BytesIO(content))
+        
+        text = ""
+        for page in reader.pages:
+            extracted = page.extract_text()
+            if extracted:
+                text += extracted + "\n"
+            
+        user_pdf_context[user] = text
+        return {"message": "Fichier uploadé et analysé avec succès", "filename": file.filename}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la lecture du PDF : {str(e)}")
+
 @app.post("/chat")
 async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token)):
     history = get_chat_history(user)
+    pdf_text = user_pdf_context.get(user, "Aucun document PDF fourni.")
+    
     history_str = "\n".join([f"{'Client' if isinstance(m, HumanMessage) else 'Assistant'}: {m.content}" for m in history[-6:]])
 
     docs = retriever.invoke(request.message)
@@ -121,7 +151,8 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
     messages = prompt.format_messages(
         context=context, 
         question=request.message, 
-        chat_history=history_str if history_str else "Aucun historique."
+        chat_history=history_str if history_str else "Aucun historique.",
+        pdf_context=pdf_text
     )
     
     ai_msg = llm_with_tools.invoke(messages)
@@ -156,6 +187,9 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
                 yield chunk.content
         
         sources = list(set([os.path.basename(doc.metadata.get('source', 'inconnu')) for doc in docs]))
+        if pdf_text != "Aucun document PDF fourni.":
+            sources.append("Document PDF uploadé")
+            
         yield "\n\n|||SOURCES|||" + json.dumps(sources)
 
         history.append(HumanMessage(content=request.message))

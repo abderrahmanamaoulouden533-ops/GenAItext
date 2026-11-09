@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
 import './App.css';
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -19,9 +19,9 @@ function App() {
   
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [pdfName, setPdfName] = useState(null);
   const messagesEndRef = useRef(null);
 
-  // ÉTATS POUR LE DASHBOARD
   const [showDashboard, setShowDashboard] = useState(false);
   const [stats, setStats] = useState(null);
 
@@ -62,10 +62,12 @@ function App() {
     localStorage.removeItem("chat_history");
     setMessages([]);
     setShowDashboard(false);
+    setPdfName(null);
   };
 
   const clearChat = () => {
     setMessages([{ text: "Nouvelle conversation. Comment puis-je vous aider ?", sender: "bot" }]);
+    setPdfName(null);
   };
 
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
@@ -99,7 +101,6 @@ function App() {
   };
 
   const handleFeedback = async (messageText, isPositive, messageIndex) => {
-    // Trouver la question de l'utilisateur associée à ce message du bot
     let userQuestion = "Question inconnue";
     for (let i = messageIndex - 1; i >= 0; i--) {
         if (messages[i].sender === 'user') {
@@ -125,6 +126,32 @@ function App() {
       });
     } catch (error) {
       console.error("Erreur lors de l'envoi du feedback", error);
+    }
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      setIsLoading(true);
+      const res = await fetch(API_URL + "/upload", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` },
+        body: formData
+      });
+      
+      if (!res.ok) throw new Error("Erreur lors de l'upload");
+      
+      setPdfName(file.name);
+      setMessages(prev => [...prev, { text: `📄 J'ai bien reçu le document "${file.name}". Vous pouvez maintenant me poser des questions dessus !`, sender: "bot" }]);
+    } catch (error) {
+      alert("Erreur : " + error.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -190,7 +217,6 @@ function App() {
     }
   };
 
-  // --- VUE CONNEXION ---
   if (!token) {
     return (
       <div className="app-container">
@@ -208,7 +234,6 @@ function App() {
     );
   }
 
-  // --- VUE DASHBOARD ADMIN ---
   if (showDashboard && stats) {
     const pieData = [
       { name: '👍 Utile', value: stats.positive },
@@ -238,26 +263,45 @@ function App() {
 
             <h3 className="chart-title">Répartition des votes</h3>
             <div className="chart-container">
-              <PieChart width={300} height={250}>
-                <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} fill="#8884d8" dataKey="value" label>
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <RechartsTooltip />
-                <Legend />
-              </PieChart>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} fill="#8884d8" dataKey="value" label>
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip 
+                    contentStyle={{ backgroundColor: isDarkMode ? '#1f2937' : '#ffffff', borderColor: '#4b5563', color: isDarkMode ? 'white' : 'black' }}
+                  />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
 
             <h3 className="chart-title">Top 5 des questions posées</h3>
             <div className="chart-container">
-              <BarChart width={400} height={200} data={stats.top_questions} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="question" type="category" width={150} tick={{fontSize: 10}} />
-                <RechartsTooltip />
-                <Bar dataKey="count" fill="#3b82f6" />
-              </BarChart>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart 
+                  data={stats.top_questions} 
+                  layout="vertical" 
+                  margin={{ top: 10, right: 30, left: 10, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#4b5563" />
+                  <XAxis type="number" allowDecimals={false} stroke="#9ca3af" />
+                  <YAxis 
+                    dataKey="question" 
+                    type="category" 
+                    width={160} 
+                    tick={{ fontSize: 11, fill: isDarkMode ? '#cbd5e1' : '#334155' }} 
+                    tickFormatter={(value) => value.length > 20 ? value.substring(0, 20) + '...' : value} 
+                  />
+                  <RechartsTooltip 
+                    contentStyle={{ backgroundColor: isDarkMode ? '#1f2937' : '#ffffff', borderColor: '#4b5563', color: isDarkMode ? 'white' : 'black' }}
+                    itemStyle={{ color: '#60a5fa' }}
+                  />
+                  <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={20} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
@@ -265,7 +309,6 @@ function App() {
     );
   }
 
-  // --- VUE CHATBOT NORMALE ---
   return (
     <div className="app-container">
       <div className="chat-window">
@@ -322,7 +365,16 @@ function App() {
         </div>
 
         <form className="chat-footer" onSubmit={sendMessage}>
-          <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Posez votre question..." disabled={isLoading} />
+          <input 
+            type="file" 
+            id="pdf-upload" 
+            accept=".pdf" 
+            style={{ display: 'none' }} 
+            onChange={handleFileUpload} 
+          />
+          <label htmlFor="pdf-upload" className="upload-btn" title="Uploader un PDF">📎</label>
+
+          <input type="text" value={input} onChange={(e) => setInput(e.target.value)} placeholder={pdfName ? `Question sur ${pdfName}...` : "Posez votre question..."} disabled={isLoading} />
           <button type="submit" disabled={isLoading}>Envoyer</button>
         </form>
       </div>

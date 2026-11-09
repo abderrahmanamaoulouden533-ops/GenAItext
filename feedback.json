@@ -1,44 +1,72 @@
 [
     {
         "user": "admin",
+        "question": "Quels sont les délais pour l'Espagne ?",
+        "message": "Je n'ai pas cette information, contactez le support.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:36:34.681999"
+    },
+    {
+        "user": "admin",
+        "question": "Où est la commande ORD-123 ?",
+        "message": "Bonjour !  \nVotre commande **ORD‑123** est en cours de livraison : le colis a été confié à Colissimo et devrait arriver **demain avant 13h**.  \n\nSi vous avez d’autres questions, n’hésitez pas à me le dire !\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:36:52.603583"
+    },
+    {
+        "user": "admin",
+        "question": "Et pour la France ?",
+        "message": "En France :\n\n- **Délais de livraison** : 3 à 5 jours ouvrés.  \n- **Coût** :  \n  - Gratuit pour toute commande supérieure à 50 €.  \n  - 4,99 € pour les commandes inférieures à 50 €.  \n\nSi vous avez d’autres questions, n’hésitez pas à me le dire !\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:43:08.096497"
+    },
+    {
+        "user": "admin",
+        "question": "Comment retourner un article ?",
+        "message": "Pour retourner un article chez BoutiqueTech, voici les étapes et conditions à respecter :\n\n1. **Délai**  \n   - Vous disposez de **30 jours calendaires** à compter de la date de réception pour initier un retour.\n\n2. **État de l’article**  \n   - L’article doit être **dans son emballage d’origine complet**.  \n   - Il doit être **non utilisé, non lavé, non endommagé**.  \n   - Toutes les **étiquettes et accessoires** doivent être présents.  \n   - Vous devez inclure la **facture ou le bon de livraison**.\n\n3. **Frais de retour**  \n   - **Gratuits** en France métropolitaine si l’article est défectueux ou s’il y a une erreur de notre part.  \n   - Pour un retour motivé par un **changement d’avis**, des frais de **4,99 €** peuvent s’appliquer.\n\n4. **Échanges**  \n   - Vous pouvez demander un **échange (taille, couleur)** dans les 30 jours.  \n   - L’échange est **gratuit**. Le nouvel article sera expédié dès réception du retour.\n\n5. **Retours hors délai**  \n   - Les demandes de retour après 30 jours ne seront pas acceptées, sauf dérogation exceptionnelle (maladie, absence prolongée) après examen du dossier.\n\n6. **Contact**  \n   - Pour toute question ou pour initier un retour, contactez :  \n     - **Email** : retours@boutiquetech.fr  \n     - **Téléphone** : 01 23 45 67 89 (lundi‑vendredi, 9h‑18h)\n\nAssurez-vous de bien emballer l’article et d’inclure tous les documents requis pour éviter tout retard dans le traitement de votre retour.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:43:10.656515"
+    },
+    {
+        "user": "admin",
+        "question": "Où est ma commande ORD-145 ?",
+        "message": "Désolé, la commande **ORD‑145** est introuvable dans notre base de données.  \nSi vous avez besoin d’aide supplémentaire, veuillez contacter notre support.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:43:16.383146"
+    },
+    {
+        "user": "admin",
+        "question": "Où est ma commande ORD-123 ?",
+        "message": "Votre commande **ORD‑123** est en cours de livraison.  \nLe colis a été confié à Colissimo et vous devriez le recevoir **demain avant 13h**.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:43:19.320105"
+    },
+    {
+        "user": "admin",
+        "question": "Qui a gagné la Coupe du monde 2022 ?",
+        "message": "Je n'ai pas cette information, contactez le support.\n\n",
+        "is_positive": true,
+        "timestamp": "2026-11-09T17:43:22.146012"
+    },
+    {
+        "user": "admin",
+        "question": "Quel est le délai de livraison pour la Belgique ?",
         "message": "Pour la Belgique, les délais de livraison sont de **4 à 6 jours ouvrés**.\n\n",
         "is_positive": true,
-        "timestamp": "2026-11-08T22:32:08.177002"
+        "timestamp": "2026-11-09T17:43:25.523605"
     },
     {
         "user": "admin",
-        "message": "Les moyens de paiement acceptés chez BoutiqueTech sont :\n\n- Carte bancaire (Visa, Mastercard, American Express)  \n- PayPal  \n- Apple Pay / Google Pay  \n- Virement bancaire (pour les commandes > 100 €)  \n- Paiement en 3 fois sans frais (à partir de 100 €)  \n\nTous les paiements sont sécurisés via le protocole SSL/TLS et la solution Stripe certifiée PCI‑DSS niveau 1.\n\n",
+        "question": "Question inconnue",
+        "message": "Bonjour ! Je suis l'assistant virtuel de BoutiqueTech. Comment puis-je vous aider ?",
         "is_positive": true,
-        "timestamp": "2026-11-08T22:32:20.829155"
+        "timestamp": "2026-11-09T17:43:30.032571"
     },
     {
         "user": "admin",
-        "message": "La garantie ne couvre pas les dommages liés à une chute ou un choc.  \nUn écran cassé est donc **hors garantie** (sauf si le problème est dû à un défaut de fabrication, ce qui est très rare).  \n\nSi vous pensez qu’il s’agit d’un défaut de fabrication, vous pouvez contacter notre service après‑vente à sav@boutiquetech.fr et fournir photos/vidéo pour qu’on vérifie.  \nDans le cas contraire, la réparation ou le remplacement devra être pris en charge par le fabricant ou par vous.\n\n",
-        "is_positive": true,
-        "timestamp": "2026-11-08T22:32:41.608299"
-    },
-    {
-        "user": "admin",
-        "message": "Votre commande **ORD‑789** a bien été livrée.  \n**Date de livraison :** hier à 14h30.  \n\nSi vous avez besoin d’autres informations ou si vous ne trouvez pas le colis, n’hésitez pas à nous contacter.\n\n",
+        "question": "Qui a gagné la Coupe du monde 2022 ?",
+        "message": "Je n'ai pas cette information, contactez le support.\n\n",
         "is_positive": false,
-        "timestamp": "2026-11-08T22:32:53.828111"
-    },
-    {
-        "user": "admin",
-        "message": "Votre commande **ORD‑789** a bien été livrée.  \n**Date de livraison :** hier à 14h30.  \n\nSi vous avez besoin d’autres informations ou si vous ne trouvez pas le colis, n’hésitez pas à nous contacter.\n\n",
-        "is_positive": true,
-        "timestamp": "2026-11-08T22:32:57.121764"
-    },
-    {
-        "user": "admin",
-        "message": "Bien sûr !  \nLa commande **ORD‑456** est actuellement **en attente de paiement**. Dès que le paiement sera reçu, elle sera traitée et expédiée.  \n\nSi vous avez besoin d’aide pour finaliser le paiement ou si vous avez d’autres questions, n’hésitez pas à me le faire savoir.\n\n",
-        "is_positive": true,
-        "timestamp": "2026-11-08T22:33:19.243441"
-    },
-    {
-        "user": "admin",
-        "message": "Désolé, la commande **ORD‑999** est introuvable dans notre base de données.  \nSi vous pensez qu’il s’agit d’une erreur ou si vous avez d’autres informations (numéro de suivi, date de commande, etc.), n’hésitez pas à nous les communiquer afin que nous puissions vérifier plus en détail.\n\n",
-        "is_positive": true,
-        "timestamp": "2026-11-08T22:33:20.798619"
+        "timestamp": "2026-11-09T17:43:31.977395"
     }
 ]
