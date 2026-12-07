@@ -1,5 +1,35 @@
+# --- Environnements virtuels & Python ---
 venv/
+.venv/
 __pycache__/
+*.pyc
+*.pyo
+
+# --- Secrets (TRÈS IMPORTANT) ---
 .env
+
+# --- Bases de données locales ---
 chroma_db/
+# (On garde boutiquetech.db pour que le prof ait les données de test)
+
+# --- Dépendances et Builds Frontend ---
 node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# --- Fichiers temporaires et logs (Debug) ---
+*.log
+*.bak
+*.bak2
+*.corrupt
+uvicorn.log
+
+# --- Scripts de test locaux (à ne pas versionner) ---
+test_*.py
+fix_*.py
+verify.py
+enrich_*.py
+
+# --- Données locales générées (logs d'utilisation) ---
+feedback.json
+tickets.json

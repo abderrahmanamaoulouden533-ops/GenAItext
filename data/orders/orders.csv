@@ -1,0 +1,27 @@
+id,client_email,date,amount,status,tracking_number
+ORD-123,abderrahman@email.com,2026-11-14,149.99,En cours de livraison,COL-987654321
+ORD-456,ahmed@email.com,2026-11-15,79.99,En attente de paiement,
+ORD-789,sophie.m@email.com,2026-11-10,250.00,Livré,CHR-123456789
+ORD-101,client1@email.com,2026-11-01,49.99,Annulé,
+ORD-102,client2@email.com,2026-11-02,29.99,Livré,COL-111222333
+ORD-103,client3@email.com,2026-11-03,299.00,En cours de livraison,CHR-444555666
+ORD-104,client4@email.com,2026-11-04,89.99,Livré,COL-777888999
+ORD-105,client5@email.com,2026-11-05,19.99,Livré,COL-000111222
+ORD-106,client6@email.com,2026-11-06,109.99,En préparation,
+ORD-107,client7@email.com,2026-11-07,189.00,Livré,DHL-333444555
+ORD-108,client8@email.com,2026-11-08,119.99,Annulé,
+ORD-109,client9@email.com,2026-11-09,29.99,Livré,COL-666777888
+ORD-110,client10@email.com,2026-11-10,59.99,En cours de livraison,CHR-999000111
+ORD-111,client11@email.com,2026-11-11,49.99,Livré,COL-222333444
+ORD-112,client12@email.com,2026-11-12,24.99,Livré,COL-555666777
+ORD-113,client13@email.com,2026-11-13,39.99,En préparation,
+ORD-114,client14@email.com,2026-11-14,449.00,En attente de paiement,
+ORD-115,client15@email.com,2026-11-15,45.00,Livré,COL-888999000
+ORD-116,client16@email.com,2026-11-16,79.00,Livré,DHL-111222333
+ORD-117,client17@email.com,2026-11-17,35.99,Livré,COL-444555666
+ORD-118,client18@email.com,2026-11-18,149.99,En cours de livraison,CHR-777888999
+ORD-119,client19@email.com,2026-11-19,79.99,Livré,COL-000111222
+ORD-120,client20@email.com,2026-11-20,129.50,Annulé,
+ORD-121,client21@email.com,2026-11-21,49.99,Livré,COL-333444555
+ORD-122,client22@email.com,2026-11-22,29.99,Livré,COL-666777888
+ORD-123,client23@email.com,2026-11-23,200.00,En préparation,

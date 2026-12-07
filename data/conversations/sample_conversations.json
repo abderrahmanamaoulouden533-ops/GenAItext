@@ -1,0 +1,64 @@
+[
+  {
+    "conversation_id": "CONV-001",
+    "date": "2026-11-15T10:00:00",
+    "user": "client@email.com",
+    "messages": [
+      {"role": "user", "content": "Bonjour, où est ma commande ORD-123 ?"},
+      {"role": "bot", "content": "Votre commande ORD-123 est en cours de livraison avec Colissimo. Prévue pour demain avant 13h."}
+    ],
+    "satisfaction": "positive",
+    "intent": "order_tracking",
+    "resolved": true
+  },
+  {
+    "conversation_id": "CONV-002",
+    "date": "2026-11-15T14:30:00",
+    "user": "acheteur@email.com",
+    "messages": [
+      {"role": "user", "content": "Quel est le délai de livraison pour la Suisse ?"},
+      {"role": "bot", "content": "Le délai de livraison pour la Suisse est de 5 à 7 jours ouvrés."}
+    ],
+    "satisfaction": "positive",
+    "intent": "shipping_delay",
+    "resolved": true
+  },
+  {
+    "conversation_id": "CONV-003",
+    "date": "2026-11-16T09:15:00",
+    "user": "technophile@email.com",
+    "messages": [
+      {"role": "user", "content": "Le casque Audio X3 est-il compatible avec un iPhone 15 ?"},
+      {"role": "bot", "content": "Oui, le Casque Audio X3 est compatible avec tous les appareils iOS via Bluetooth 5.3."}
+    ],
+    "satisfaction": "positive",
+    "intent": "product_compatibility",
+    "resolved": true
+  },
+  {
+    "conversation_id": "CONV-004",
+    "date": "2026-11-17T16:45:00",
+    "user": "retour@email.com",
+    "messages": [
+      {"role": "user", "content": "Je veux retourner la souris que j'ai achetée."},
+      {"role": "bot", "content": "Vous avez 30 jours pour retourner un article. Veuillez vous rendre dans votre espace client, rubrique 'Mes commandes', pour imprimer une étiquette de retour."}
+    ],
+    "satisfaction": "neutral",
+    "intent": "return_policy",
+    "resolved": true
+  },
+  {
+    "conversation_id": "CONV-005",
+    "date": "2026-11-18T11:20:00",
+    "user": "payeur@email.com",
+    "messages": [
+      {"role": "user", "content": "Mon paiement a été refusé, pourquoi ?"},
+      {"role": "bot", "content": "Votre paiement a peut-être été refusé pour des raisons de sécurité bancaire. Vérifiez vos plafonds ou contactez votre banque."},
+      {"role": "user", "content": "D'accord, merci. Je vais essayer avec PayPal."},
+      {"role": "bot", "content": "C'est une excellente alternative. N'hésitez pas si vous avez d'autres questions."}
+    ],
+    "satisfaction": "positive",
+    "intent": "payment_issue",
+    "resolved": true
+  }
+]

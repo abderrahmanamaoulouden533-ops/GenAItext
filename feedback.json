@@ -68,5 +68,17 @@
         "message": "Je n'ai pas cette information, contactez le support.\n\n",
         "is_positive": false,
         "timestamp": "2026-11-09T17:43:31.977395"
+    },
+    {
+        "user": "admin",
+        "question": "Combien de points de fidélité a le client [email d'un client présent dans ta base] ?",
+        "is_positive": true,
+        "date": "2026-11-30T16:49:32.414586"
+    },
+    {
+        "user": "admin",
+        "question": " Est-ce que la Souris Gamer Pro est en stock ?",
+        "is_positive": true,
+        "date": "2026-11-30T16:49:34.340854"
     }
 ]

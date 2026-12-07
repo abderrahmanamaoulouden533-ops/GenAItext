@@ -1,0 +1,92 @@
+[
+  {
+    "return_id": "RET-001",
+    "order_id": "ORD-789",
+    "reason": "Produit défectueux",
+    "status": "Remboursé",
+    "date_requested": "2026-11-12",
+    "refund_method": "Carte bancaire",
+    "amount": 250.00
+  },
+  {
+    "return_id": "RET-002",
+    "order_id": "ORD-123",
+    "reason": "Ne correspond pas à la description",
+    "status": "En cours de traitement",
+    "date_requested": "2026-11-15",
+    "refund_method": "Avoir",
+    "amount": 149.99
+  },
+  {
+    "return_id": "RET-003",
+    "order_id": "ORD-102",
+    "reason": "Changement d'avis",
+    "status": "Accepté",
+    "date_requested": "2026-11-05",
+    "refund_method": "Carte bancaire",
+    "amount": 29.99
+  },
+  {
+    "return_id": "RET-004",
+    "order_id": "ORD-104",
+    "reason": "Erreur de taille",
+    "status": "Refusé",
+    "date_requested": "2026-11-06",
+    "refund_method": "Aucun",
+    "amount": 89.99
+  },
+  {
+    "return_id": "RET-005",
+    "order_id": "ORD-105",
+    "reason": "Produit endommagé à la livraison",
+    "status": "Remboursé",
+    "date_requested": "2026-11-08",
+    "refund_method": "PayPal",
+    "amount": 19.99
+  },
+  {
+    "return_id": "RET-006",
+    "order_id": "ORD-109",
+    "reason": "Produit défectueux",
+    "status": "En cours de traitement",
+    "date_requested": "2026-11-11",
+    "refund_method": "Carte bancaire",
+    "amount": 29.99
+  },
+  {
+    "return_id": "RET-007",
+    "order_id": "ORD-111",
+    "reason": "Changement d'avis",
+    "status": "Accepté",
+    "date_requested": "2026-11-14",
+    "refund_method": "Avoir",
+    "amount": 49.99
+  },
+  {
+    "return_id": "RET-008",
+    "order_id": "ORD-112",
+    "reason": "Produit non conforme",
+    "status": "Remboursé",
+    "date_requested": "2026-11-15",
+    "refund_method": "Carte bancaire",
+    "amount": 24.99
+  },
+  {
+    "return_id": "RET-009",
+    "order_id": "ORD-115",
+    "reason": "Erreur de commande",
+    "status": "Accepté",
+    "date_requested": "2026-11-18",
+    "refund_method": "Virement",
+    "amount": 45.00
+  },
+  {
+    "return_id": "RET-010",
+    "order_id": "ORD-117",
+    "reason": "Changement d'avis",
+    "status": "En cours de traitement",
+    "date_requested": "2026-11-20",
+    "refund_method": "Carte bancaire",
+    "amount": 35.99
+  }
+]
