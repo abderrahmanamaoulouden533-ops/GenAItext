@@ -40,7 +40,7 @@ print(f"   OK - {len(chunks)} chunks crees")
 # 3. Creer les embeddings
 print("\nCreation des embeddings (peut prendre 1-2 min)...")
 embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
+    model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
 print("   OK - Modele d'embeddings charge")
 

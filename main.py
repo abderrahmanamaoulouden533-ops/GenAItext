@@ -3,6 +3,11 @@ import io
 import json
 import sqlite3
 from collections import Counter
+
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
 from fastapi import FastAPI, HTTPException, Depends, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -96,12 +101,15 @@ def get_return_status(return_id: str) -> str:
 # --- INITIALISATION ---
 app = FastAPI(title="GenAItext API Pro v2")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 vectorstore = Chroma(persist_directory="chroma_db", embedding_function=embeddings)
 
 # CORRECTIF PRINCIPAL : suppression du score_threshold trop strict (0.15).
-# Les distances L2 de all-MiniLM-L6-v2 sont ~1.1-1.4, ce qui donne un relevance_score
+# Les distances L2 de paraphrase-multilingual-MiniLM-L12-v2 sont ~1.1-1.4, ce qui donne un relevance_score
 # de ~0.15 -> tout Ã©tait rejetÃ©. On utilise similarity pur, k=3, et c'est le LLM
 # qui filtre la pertinence via son prompt systÃ¨me (pattern RAG standard).
 retriever = vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 8})
@@ -168,6 +176,7 @@ async def upload_pdf(file: UploadFile = File(...), user: str = Depends(verify_to
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/chat")
+@limiter.limit("10/minute")
 async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token)):
     history = get_chat_history(user)
     has_pdf = user in user_pdf_context and bool(user_pdf_context[user])
