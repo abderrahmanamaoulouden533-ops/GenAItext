@@ -233,10 +233,10 @@ async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token))
 
         if not is_refusal:
             if has_pdf and ("facture" in lower_res or "montant" in lower_res or "client" in lower_res):
-                sources.append("Document PDF uploadÃ©")
+                sources.append("Document PDF uploadé")
             else:
                 if has_pdf:
-                    sources.append("Document PDF uploadÃ©")
+                    sources.append("Document PDF uploadé")
                 if docs:
                     sources.extend(list(set([os.path.basename(doc.metadata.get('source', '?')) for doc in docs])))
 
