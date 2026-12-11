@@ -176,7 +176,7 @@ async def upload_pdf(file: UploadFile = File(...), user: str = Depends(verify_to
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/chat")
-@limiter.limit("10/minute")
+# @limiter.limit("10/minute")
 async def chat_endpoint(request: ChatRequest, user: str = Depends(verify_token)):
     history = get_chat_history(user)
     has_pdf = user in user_pdf_context and bool(user_pdf_context[user])
