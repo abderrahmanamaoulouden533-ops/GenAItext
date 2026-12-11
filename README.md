@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python)
 ![React](https://img.shields.io/badge/React-18-blue?style=flat-square&logo=react)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?style=flat-square&logo=fastapi)
-![LangChain](https://img.shields.io/badge/LangChain-Enabled-orange?style=flat-square)
+![LangChain](https://img.shields.io/badge/LangChain-Enabled-orange?style=flat-square&logo=langchain)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue?style=flat-square&logo=docker)
 
 **GenAItext** est une solution Full-Stack d'assistance client propulsée par l'Intelligence Artificielle Générative. Conçu pour une boutique e-commerce fictive ("BoutiqueTech"), ce projet illustre l'utilisation de technologies de pointe pour automatiser et fiabiliser le support client.
@@ -18,6 +18,8 @@ Le projet est entièrement déployé et accessible sur Internet :
 - **Identifiants de test** : 
   - Utilisateur : `admin`
   - Mot de passe : `password`
+
+---
 
 ## ✨ Fonctionnalités Avancées (Niveau Production)
 
