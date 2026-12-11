@@ -96,7 +96,7 @@ function App() {
     const conversation = messages.map(m => `${m.sender}: ${m.text}`).join('\n');
     try {
       await fetch(API_URL + "/escalate", {
-        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({ conversation })
       });
       setEscalated(true);
@@ -116,7 +116,7 @@ function App() {
     e.preventDefault(); setLoginError("");
     try {
       const res = await fetch(API_URL + "/token", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({ username, password })
       });
       if (!res.ok) throw new Error("Identifiants incorrects");
@@ -144,7 +144,7 @@ function App() {
   
   const fetchStats = async () => {
     try {
-      const res = await fetch(API_URL + "/admin/stats", { headers: { "Authorization": `Bearer ${token}` } });
+      const res = await fetch(API_URL + "/admin/stats", { headers: { "Authorization": `Bearer ${token}`, "ngrok-skip-browser-warning": "true" } });
       if (res.ok) {
         setStats(await res.json()); setShowDashboard(true);
       } else {
@@ -157,7 +157,7 @@ function App() {
     const newMsgs = [...messages]; newMsgs[index].feedback = isPos; updateCurrentSession(newMsgs);
     const q = messages[index-1]?.text || "Inconnue";
     await fetch(API_URL + "/feedback", {
-      method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+      method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "ngrok-skip-browser-warning": "true" },
       body: JSON.stringify({ question: q, message_text: text, is_positive: isPos })
     });
   };
@@ -167,7 +167,7 @@ function App() {
     const formData = new FormData(); formData.append("file", file);
     setIsLoading(true);
     try {
-      const res = await fetch(API_URL + "/upload", { method: "POST", headers: { "Authorization": `Bearer ${token}` }, body: formData });
+      const res = await fetch(API_URL + "/upload", { method: "POST", headers: { "Authorization": `Bearer ${token}`, "ngrok-skip-browser-warning": "true" }, body: formData });
       if (res.ok) { 
         setPdfName(file.name); 
         updateCurrentSession([...messages, { text: `📄 Document "${file.name}" reçu.`, sender: "bot" }]); 
@@ -194,7 +194,7 @@ function App() {
 
     try {
       const response = await fetch(API_URL + "/chat", {
-        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({ message: msg }),
       });
 
