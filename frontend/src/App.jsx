@@ -20,8 +20,10 @@ function App() {
   const [sessions, setSessions] = useState(() => {
     const saved = localStorage.getItem("chat_sessions");
     if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.length > 0) return parsed;
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.length > 0) return parsed;
+      } catch (e) {}
     }
     return [{ id: Date.now(), title: "Nouvelle conversation", messages: [DEFAULT_MESSAGE] }];
   });
@@ -51,6 +53,26 @@ function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
+  // --- CORRECTIF : S'assure que la session active existe toujours ---
+  const updateCurrentSession = (newMessages) => {
+    setSessions(prev => {
+      const sessionExists = prev.some(s => s.id === activeSessionId);
+      const targetId = sessionExists ? activeSessionId : prev[0]?.id;
+      
+      return prev.map(s => {
+        if (s.id === targetId) {
+          let title = s.title;
+          if (s.title === "Nouvelle conversation") {
+            const firstUserMsg = newMessages.find(m => m.sender === 'user');
+            if (firstUserMsg) title = firstUserMsg.text.substring(0, 30) + "...";
+          }
+          return { ...s, title, messages: newMessages };
+        }
+        return s;
+      });
+    });
+  };
+
   // --- FONCTIONS DE LA SIDEBAR ---
   const createNewChat = () => {
     const newSession = { id: Date.now(), title: "Nouvelle conversation", messages: [DEFAULT_MESSAGE] };
@@ -58,20 +80,6 @@ function App() {
     setActiveSessionId(newSession.id);
     setEscalated(false);
     setPdfName(null);
-  };
-
-  const updateCurrentSession = (newMessages) => {
-    setSessions(prev => prev.map(s => {
-      if (s.id === activeSessionId) {
-        let title = s.title;
-        if (s.title === "Nouvelle conversation") {
-          const firstUserMsg = newMessages.find(m => m.sender === 'user');
-          if (firstUserMsg) title = firstUserMsg.text.substring(0, 30) + "...";
-        }
-        return { ...s, title, messages: newMessages };
-      }
-      return s;
-    }));
   };
 
   const speakText = (text) => {
@@ -115,19 +123,33 @@ function App() {
       const data = await res.json();
       setToken(data.access_token);
       localStorage.setItem("token", data.access_token);
-      if (messages.length === 0) {
-        updateCurrentSession([DEFAULT_MESSAGE]);
+      
+      // CORRECTIF : S'assurer que l'activeSessionId est valide après le login
+      if (!sessions.some(s => s.id === activeSessionId)) {
+        setActiveSessionId(sessions[0].id);
       }
     } catch (err) { setLoginError(err.message); }
   };
 
-  const handleLogout = () => { setToken(null); localStorage.removeItem("token"); localStorage.removeItem("chat_sessions"); setSessions([{ id: Date.now(), title: "Nouvelle conversation", messages: [DEFAULT_MESSAGE] }]); };
+  const handleLogout = () => { 
+    setToken(null); 
+    localStorage.removeItem("token"); 
+    localStorage.removeItem("chat_sessions"); 
+    const newSession = { id: Date.now(), title: "Nouvelle conversation", messages: [DEFAULT_MESSAGE] };
+    setSessions([newSession]); 
+    setActiveSessionId(newSession.id); // CORRECTIF : Reset ID à la déconnexion
+  };
+  
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
   
   const fetchStats = async () => {
     try {
       const res = await fetch(API_URL + "/admin/stats", { headers: { "Authorization": `Bearer ${token}` } });
-      setStats(await res.json()); setShowDashboard(true);
+      if (res.ok) {
+        setStats(await res.json()); setShowDashboard(true);
+      } else {
+        alert("Erreur stats. Vérifiez votre connexion.");
+      }
     } catch (e) { alert("Erreur stats."); }
   };
 
@@ -144,12 +166,19 @@ function App() {
     const file = e.target.files[0]; if (!file) return;
     const formData = new FormData(); formData.append("file", file);
     setIsLoading(true);
-    const res = await fetch(API_URL + "/upload", { method: "POST", headers: { "Authorization": `Bearer ${token}` }, body: formData });
-    if (res.ok) { 
-      setPdfName(file.name); 
-      updateCurrentSession([...messages, { text: `📄 Document "${file.name}" reçu.`, sender: "bot" }]); 
+    try {
+      const res = await fetch(API_URL + "/upload", { method: "POST", headers: { "Authorization": `Bearer ${token}` }, body: formData });
+      if (res.ok) { 
+        setPdfName(file.name); 
+        updateCurrentSession([...messages, { text: `📄 Document "${file.name}" reçu.`, sender: "bot" }]); 
+      } else {
+        updateCurrentSession([...messages, { text: "❌ Erreur lors de l'upload du PDF.", sender: "bot" }]);
+      }
+    } catch (err) {
+      updateCurrentSession([...messages, { text: "❌ Erreur réseau.", sender: "bot" }]);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const sendMessage = async (e, forcedMsg = null) => {
@@ -157,32 +186,52 @@ function App() {
     const msg = forcedMsg || input;
     if (!msg.trim() || isLoading) return;
     
+    // Ajoute la question de l'utilisateur
     const userMsgs = [...messages, { text: msg, sender: "user" }];
     updateCurrentSession(userMsgs);
-    setInput(""); setIsLoading(true);
+    setInput(""); 
+    setIsLoading(true);
 
     try {
       const response = await fetch(API_URL + "/chat", {
         method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ message: msg }),
       });
+
+      // CORRECTIF : Gérer les erreurs 401/500
+      if (!response.ok) {
+        if (response.status === 401) throw new Error("Session expirée. Veuillez vous reconnecter.");
+        throw new Error(`Erreur serveur (${response.status})`);
+      }
       
+      // Ajoute un message bot vide pour le streaming
       updateCurrentSession([...userMsgs, { text: "", sender: "bot", sources: [] }]);
 
-      const reader = response.body.getReader(); const decoder = new TextDecoder("utf-8"); let botRes = "";
+      const reader = response.body.getReader(); 
+      const decoder = new TextDecoder("utf-8"); 
+      let botRes = "";
+      
       while (true) {
-        const { done, value } = await reader.read(); if (done) break;
+        const { done, value } = await reader.read(); 
+        if (done) break;
         botRes += decoder.decode(value, { stream: true });
+        
         let dText = botRes, srcs = [];
         if (botRes.includes("|||SOURCES|||")) {
             const parts = botRes.split("|||SOURCES|||");
-            dText = parts[0]; try { srcs = JSON.parse(parts[1]); } catch(e) {}
+            dText = parts[0]; 
+            try { srcs = JSON.parse(parts[1]); } catch(err) {}
         }
+        
+        // Met à jour en temps réel le message du bot
         const currentMsgs = [...userMsgs, { text: dText, sender: "bot", sources: srcs }];
         updateCurrentSession(currentMsgs);
       }
-    } catch (error) { updateCurrentSession([...userMsgs, { text: "❌ Erreur.", sender: "bot" }]); }
-    finally { setIsLoading(false); }
+    } catch (error) { 
+      updateCurrentSession([...userMsgs, { text: `❌ ${error.message}`, sender: "bot" }]); 
+    } finally { 
+      setIsLoading(false); 
+    }
   };
 
   if (!token) { 
