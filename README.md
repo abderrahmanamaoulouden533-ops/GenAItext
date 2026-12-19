@@ -31,7 +31,12 @@ Le projet est entièrement déployé et accessible sur Internet :
 *   📚 **Citations de Sources** : Affichage des documents utilisés pour générer la réponse.
 *   👍 **Collecte de Feedback (RLHF)** : Sauvegarde des votes (pouce haut/bas) dans un fichier JSON.
 *   🌙 **Mode Sombre / Clair** & **Export de conversation** en `.txt`.
+---
 
+## 👤 Auteur
+
+- **LinkedIn** : [Abderrahman Amaoulouden](https://www.linkedin.com/in/abderrahman-amaoulouden/)
+- **GitHub** : [abderrahmanamaoulouden533-ops](https://github.com/abderrahmanamaoulouden533-ops)
 ---
 
 ## 🏗️ Architecture du Déploiement
@@ -49,3 +54,7 @@ Le projet est entièrement déployé et accessible sur Internet :
                                               └─────────────┬─────────────┘
                                                             ▼
                                                  [ LLM Llama 3 (Groq) ]
+
+---
+
+
